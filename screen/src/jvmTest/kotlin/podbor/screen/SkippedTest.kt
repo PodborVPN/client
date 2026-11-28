@@ -15,6 +15,16 @@ class SkippedTest : FunSpec({
 
     fun sub(vararg lines: String) = lines.joinToString("\n")
 
+    test("socks и socks5 учитываются в одиночной ссылке и подписке") {
+        val local = "socks://127.0.0.1:21080"
+        val remote = "socks5://example.org:1080"
+        skippedOf(local, servers = 1) shouldBe Skipped(1, emptyMap(), 0)
+        skippedOf(remote, servers = 1) shouldBe Skipped(1, emptyMap(), 0)
+        val mixed = Base64.encode(sub(local, remote, "tuic://a@h:1").encodeToByteArray())
+        skippedOf(mixed, servers = 2) shouldBe Skipped(2, mapOf("tuic" to 1), 0)
+        skippedOf(remote, servers = 0) shouldBe Skipped(0, emptyMap(), 1)
+    }
+
     test("все ссылки наши и все стали серверами — пропусков нет") {
         val s = skippedOf(sub("vless://a@h:1", "vmess://e30", "trojan://p@h:1", "ss://e30@h:1"), servers = 4)
         s shouldBe Skipped(servers = 4, unsupported = emptyMap(), broken = 0)
@@ -25,7 +35,7 @@ class SkippedTest : FunSpec({
     test("чужие схемы — по счёту каждой; наши стали серверами") {
         val text = sub("hysteria2://p@h:1", "tuic://a@h:1", "vless://a@h:1", "wireguard://k", "tuic://b@h:1", "socks://a@h:1")
         skippedOf(text, servers = 1) shouldBe
-            Skipped(servers = 1, unsupported = mapOf("tuic" to 2, "wireguard" to 1, "socks" to 1), broken = 1)
+            Skipped(servers = 1, unsupported = mapOf("tuic" to 2, "wireguard" to 1), broken = 2)
     }
 
     test("hy2 — тот же hysteria2; схема без учёта регистра") {

@@ -44,7 +44,7 @@ class SkippedSheetUiTest {
         show(Skipped(0, mapOf("tuic" to 2), broken = 0))
         compose.onNodeWithText("Podbor не поддерживает эту подписку").assertExists()
         compose.onNodeWithText("tuic — 2").assertExists()
-        compose.onNodeWithText("Podbor понимает vless, vmess, trojan, shadowsocks и Hysteria 2 — попроси у провайдера подписку на них").assertExists()
+        compose.onNodeWithText("Podbor понимает vless, vmess, trojan, shadowsocks, Hysteria 2 и SOCKS5 — попроси у провайдера подписку на них").assertExists()
     }
 
     @Test

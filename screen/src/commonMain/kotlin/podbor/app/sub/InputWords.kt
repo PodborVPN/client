@@ -26,7 +26,7 @@ private fun limitWords(announce: Announce): String = when (announce) {
 /** Слова шторки о ссылках, не ставших серверами: заголовок, счёт по схемам, что делать. */
 data class SkippedWords(val title: String, val lines: List<String>, val note: String)
 
-private const val OURS_WORDS = "vless, vmess, trojan, shadowsocks и Hysteria 2"
+private const val OURS_WORDS = "vless, vmess, trojan, shadowsocks, Hysteria 2 и SOCKS5"
 
 /** Строка счёта, если есть что считать. */
 private fun lineWhen(n: Int, line: (Int) -> String): List<String> = if (n > 0) listOf(line(n)) else emptyList()

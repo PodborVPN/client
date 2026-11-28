@@ -179,6 +179,7 @@ private fun towerWords(tower: Tower): String? = when (tower) {
 /** Транспорт словами экрана. */
 fun transportWords(t: Transport): String = when (t) {
     Transport.Hysteria2 -> "Hysteria 2"
+    Transport.Socks5 -> "SOCKS5"
     Transport.RealityVision -> "Reality"
     Transport.Xhttp -> "XHTTP"
     Transport.Grpc -> "gRPC"

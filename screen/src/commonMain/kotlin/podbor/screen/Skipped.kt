@@ -20,10 +20,10 @@ data class Skipped(val servers: Int, val unsupported: Map<String, Int>, val brok
 }
 
 /** Схемы, из которых конвертер и ядро делают серверы. */
-private val OURS = setOf("vless", "vmess", "trojan", "ss", "hysteria2")
+private val OURS = setOf("vless", "vmess", "trojan", "ss", "hysteria2", "socks")
 
 /** Другие имена той же схемы. */
-private val ALIASES = mapOf("hy2" to "hysteria2")
+private val ALIASES = mapOf("hy2" to "hysteria2", "socks5" to "socks")
 
 private val SCHEME = Regex("""^([a-z][a-z0-9+.-]*)://""", RegexOption.IGNORE_CASE)
 

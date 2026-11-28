@@ -18,7 +18,7 @@ import org.kotlincrypto.hash.sha2.SHA256
 data class Unusable(val reason: String)
 
 /** Протоколы прокси, которые перебираем; freedom, blackhole и прочие служебные — не кандидаты. */
-private val proxyProtocols = setOf("vless", "vmess", "trojan", "shadowsocks", "hysteria")
+private val proxyProtocols = setOf("vless", "vmess", "trojan", "shadowsocks", "hysteria", "socks")
 
 fun draftOf(name: String, outbound: JsonObject): Either<Unusable, ServerDraft> = either {
     val protocol = outbound.str("protocol")
@@ -26,7 +26,7 @@ fun draftOf(name: String, outbound: JsonObject): Either<Unusable, ServerDraft> =
     ensure(protocol in proxyProtocols) { Unusable("не прокси: $protocol") }
     val settings = outbound["settings"]
     ensure(settings is JsonObject) { Unusable("нет settings") }
-    // vnext (vless/vmess), servers (trojan/shadowsocks) или плоская форма settings.
+    // vnext (vless/vmess), servers (trojan/shadowsocks/socks) или плоская форма settings.
     val list = if (settings["vnext"] is JsonArray) settings.arr("vnext") else settings.arr("servers")
     val target = objOr(list.firstOrNull(), settings)
     val host = target.str("address")
@@ -47,7 +47,7 @@ fun draftOf(name: String, outbound: JsonObject): Either<Unusable, ServerDraft> =
     ServerDraft(
         name = name,
         endpoint = Endpoint(host, port),
-        transport = transportOf(stream.str("network"), stream.str("security"), flow),
+        transport = if (protocol == "socks") Transport.Socks5 else transportOf(stream.str("network"), stream.str("security"), flow),
         fingerprint = firstText(reality.str("fingerprint"), tls.str("fingerprint")),
         key = keyOf(outbound),
         sni = firstText(reality.str("serverName"), tls.str("serverName")),

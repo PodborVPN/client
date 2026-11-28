@@ -83,7 +83,7 @@ private fun openTier(entry: Entry, transport: Transport): Int = when (entry) {
 
 private fun transportTier(t: Transport): Int = when (t) {
     Transport.Xhttp, Transport.Grpc -> 0
-    Transport.Ws, Transport.Hysteria2, is Transport.Other -> 1
+    Transport.Ws, Transport.Hysteria2, Transport.Socks5, is Transport.Other -> 1
     Transport.RealityVision -> 2
 }
 

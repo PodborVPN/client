@@ -48,6 +48,21 @@ class OutboundTest : FunSpec({
             .endpoint shouldBe Endpoint("203.0.113.7", 2096)
     }
 
+    test("SOCKS использует общий разбор адреса и порта") {
+        val local = ok("Локальный", """{"protocol":"socks","settings":{"address":"127.0.0.1","port":21080}}""")
+        local.endpoint shouldBe Endpoint("127.0.0.1", 21080)
+        local.transport shouldBe Transport.Socks5
+        local.transport.carrier shouldBe Carrier.Tcp
+        transportWords(local.transport) shouldBe "SOCKS5"
+
+        val remote = ok("Удалённый", """{"protocol":"socks","settings":{"servers":[{"address":"example.org","port":1080}]}}""")
+        remote.endpoint shouldBe Endpoint("example.org", 1080)
+        remote.transport shouldBe Transport.Socks5
+
+        draftOf("x", json("""{"protocol":"socks","settings":{"port":1080}}""")) shouldBe Left(Unusable("нет address"))
+        draftOf("x", json("""{"protocol":"socks","settings":{"address":"example.org","port":65536}}""")) shouldBe Left(Unusable("нет port"))
+    }
+
     test("имя ни на что не влияет: стрелки и эмодзи — просто подпись") {
         val body = """{"protocol":"vless","settings":{"vnext":[{"address":"h","port":443,"users":[{"id":"u"}]}]},"streamSettings":{"network":"grpc"}}"""
         ok("🇷🇺 RU-2 -> 🇳🇱 NL-7", body).copy(name = "") shouldBe ok("что угодно", body).copy(name = "")

@@ -21,15 +21,15 @@ fun outboundsOfResponse(stdout: String): Either<EngineError, Nel<JsonObject>> = 
     val last = ensureNotNull(stdout.lineSequence().lastOrNull { it.isNotBlank() }) { EngineError.Failed("конвертер ничего не вернул") }
     val response = Either.catch { libXrayJson.decodeFromString(ConvertReply.serializer(), last) }
         .mapLeft { EngineError.Failed("конвертер вернул не JSON") }.bind()
-    ensure(response.success) { EngineError.Failed("конвертер: ${response.error}") }
+    ensure(response.success) { EngineError.Failed("конвертер не принял подписку") }
     ensureNotNull(response.data.outbounds.toNonEmptyListOrNull()) { EngineError.Failed("конвертер: нет outbounds") }
 }
 
-/** Ответ Invoke без данных (runXray, stopXray): отказ — Left с текстом libXray. */
+/** Ответ Invoke без данных (runXray, stopXray). Текст ошибки может содержать параметры outbound. */
 fun runReplyOf(json: String): Either<EngineError, Unit> = either {
     val response = Either.catch { libXrayJson.decodeFromString(RunReply.serializer(), json) }
         .mapLeft { EngineError.Failed("libXray вернул не JSON") }.bind()
-    ensure(response.success) { EngineError.Failed("libXray: ${response.error}") }
+    ensure(response.success) { EngineError.Failed("libXray вернул отказ") }
 }
 
 /**

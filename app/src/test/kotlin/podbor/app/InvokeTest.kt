@@ -55,9 +55,9 @@ class InvokeTest : FunSpec({
         env.getValue("payload").jsonObject.getValue("xrayJson") shouldBe JsonPrimitive(config.toString())
     }
 
-    test("parseRunResponse: success → Right, отказ → Left с текстом ошибки, мусор → Left") {
+    test("parseRunResponse: success → Right, отказ → Left с безопасным сообщением, мусор → Left") {
         parseRunResponse(RUN_OK) shouldBe Unit.right()
-        parseRunResponse(FAILED) shouldBe Either.Left(EngineError.Failed("libXray: xray is already running"))
+        parseRunResponse(FAILED) shouldBe Either.Left(EngineError.Failed("libXray вернул отказ"))
         parseRunResponse("не json").shouldBeInstanceOf<Either.Left<EngineError>>()
     }
 

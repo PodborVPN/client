@@ -53,6 +53,12 @@ class SubscriptionInputTest : FunSpec({
     test("ссылка: скачали — отдаём тело") {
         fetchText(SubscriptionInput.Link("https://a.b"), { Fetched("тело") }, { false }) shouldBe Either.Right(Fetched("тело"))
     }
+    test("SOCKS приходит в общий импорт из буфера и по ссылке на подписку") {
+        val node = "socks5://127.0.0.1:21080"
+        inputOf(node) shouldBe text(node)
+        val body = Fetched("vless://a@b:1\n$node")
+        fetchText(SubscriptionInput.Link("https://example.org/sub"), { body }, { false }) shouldBe Either.Right(body)
+    }
     test("ссылка: пустое тело — Unreadable") {
         fetchText(SubscriptionInput.Link("https://a.b"), { Fetched("  ") }, { false }) shouldBe Either.Left(InputError.Unreadable)
     }
@@ -115,7 +121,7 @@ class SubscriptionInputTest : FunSpec({
         skippedWords(Skipped(0, mapOf("tuic" to 1, "hysteria2" to 5, "anytls" to 1), broken = 2)) shouldBe SkippedWords(
             title = "Podbor не поддерживает эту подписку",
             lines = listOf("hysteria2 — 5", "anytls — 1", "tuic — 1", "не удалось прочитать ссылку или её параметры — 2"),
-            note = "Podbor понимает vless, vmess, trojan, shadowsocks и Hysteria 2 — попроси у провайдера подписку на них",
+            note = "Podbor понимает vless, vmess, trojan, shadowsocks, Hysteria 2 и SOCKS5 — попроси у провайдера подписку на них",
         )
     }
 
@@ -129,7 +135,7 @@ class SubscriptionInputTest : FunSpec({
         skippedWords(Skipped(0, emptyMap(), 0)) shouldBe SkippedWords(
             title = "Не узнал формат подписки",
             lines = emptyList(),
-            note = "Podbor понимает ссылки vless, vmess, trojan, shadowsocks и Hysteria 2, а это похоже на настройки Clash или sing-box — " +
+            note = "Podbor понимает ссылки vless, vmess, trojan, shadowsocks, Hysteria 2 и SOCKS5, а это похоже на настройки Clash или sing-box — " +
                 "попроси у провайдера подписку для v2rayNG",
         )
     }
