@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.0](https://github.com/PodborVPN/client/compare/v0.18.0...v0.19.0) (2026-11-28)
+
+
+### Новое
+
+* **shared:** добавить SOCKS5 как выход ([5978bd0](https://github.com/PodborVPN/client/commit/5978bd0b1d64c0f40c1eedb7a64b7e60de92ad4a))
+
 ## [0.18.0](https://github.com/PodborVPN/client/compare/v0.17.0...v0.18.0) (2026-11-23)
 
 
