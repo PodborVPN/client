@@ -7,11 +7,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-TAG=v26.10.21
-COMMIT=dbe9512
+source ../libxray.version
+TAG=$LIBXRAY_VERSION
+COMMIT=$LIBXRAY_COMMIT
 OUT=Frameworks/LibXray.xcframework
 
 die() { echo "СТОП: $*" >&2; exit 1; }
+[[ $TAG =~ ^v[0-9]{2}\.[0-9]{1,2}\.[0-9]{1,2}$ && $COMMIT =~ ^[0-9a-f]{7,40}$ ]] || die "неверная запись в libxray.version"
 
 if [[ -d $OUT && ${1:-} != force ]]; then
   echo "уже есть: $OUT (force — пересобрать)"
@@ -32,7 +34,7 @@ mkdir -p "$tmp"
 trap 'rm -rf "$tmp"' EXIT
 git clone -q --depth 1 --branch "$TAG" https://github.com/XTLS/libXray "$tmp/libXray"
 cd "$tmp/libXray"
-[[ $(git rev-parse --short=7 HEAD) == "$COMMIT" ]] || die "тег $TAG указывает не на коммит $COMMIT"
+[[ $(git rev-parse --short=7 HEAD) == "${COMMIT:0:7}" ]] || die "тег $TAG указывает на другой коммит"
 
 # Версия x/mobile — ровно та, что в go.mod libXray.
 mobile=$(go list -m -f '{{.Version}}' golang.org/x/mobile)

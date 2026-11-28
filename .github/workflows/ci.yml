@@ -23,12 +23,12 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      # libXray пересобирается, только когда меняется скрипт сборки (в нём тег и коммит апстрима).
+      # libXray пересобирается при изменении сборки или закреплённого релиза.
       - id: libxray
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: app/libs/libXray.aar
-          key: libxray-${{ hashFiles('app/scripts/build-libxray.sh') }}
+          key: libxray-${{ hashFiles('app/scripts/build-libxray.sh', 'libxray.version') }}
       - if: steps.libxray.outputs.cache-hit != 'true'
         run: app/scripts/build-libxray.sh
       # Kotlin/Native для проверки common-кода ядра (:core:test) — по версии Kotlin из каталога.
@@ -36,6 +36,7 @@ jobs:
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+      - run: ./scripts/test-libxray-go-version.sh
       - run: GO111MODULE=off go test ./linux/docker/xray-owner
       - run: ./gradlew :core:test :driver:test :screen:jvmTest :linux:test :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
       - if: failure()

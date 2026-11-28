@@ -12,9 +12,9 @@ import java.net.InetSocketAddress
 /**
  * Чьё соединение из TUN для правила `process` Xray: libXray спрашивает UID, правило сравнивает его числом.
  *
- * Версии делит libXray (`controller/controller_android.go`, v26.10.21): ниже API 30 он сам разбирает `/proc/net/tcp|udp`
- * и зовёт нас, только если разбор не удался; с API 30 — всегда нас. Наш способ — [ConnectivityManager.getConnectionOwnerUid],
- * он есть с API 29 и отвечает только держателю VPN про соединения его туннеля.
+ * Ниже API 30 сначала проверяется `/proc/net/tcp|udp`; если соединение там не найдено, используется
+ * [ConnectivityManager.getConnectionOwnerUid]. Начиная с API 30 используется только он; API отвечает
+ * UID возвращается только для соединений этого VPN-приложения.
  */
 @RequiresApi(Build.VERSION_CODES.Q)
 class OwnerUidFinder(private val cm: ConnectivityManager) : ProcessFinder {

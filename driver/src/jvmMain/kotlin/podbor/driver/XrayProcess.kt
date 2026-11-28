@@ -15,7 +15,7 @@ import java.net.Socket
 import java.util.concurrent.TimeUnit
 
 /**
- * XrayEngine для JVM: Xray живёт в docker-контейнере (бинарь v26.10.17), конфиг — через смонтированный каталог
+ * XrayEngine для JVM: Xray живёт в docker-контейнере, конфиг — через смонтированный каталог
  * [hostDir]. JVM запущена в netns того же контейнера, поэтому api-порт виден на 127.0.0.1.
  */
 class XrayProcess(

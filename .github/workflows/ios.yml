@@ -40,12 +40,12 @@ jobs:
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
-      # libXray пересобирается, только когда меняется скрипт сборки (в нём тег и коммит апстрима).
+      # libXray пересобирается при изменении сборки или закреплённого релиза.
       - id: libxray
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ios/Frameworks/LibXray.xcframework
-          key: libxray-ios-${{ hashFiles('ios/scripts/build-libxray.sh') }}
+          key: libxray-ios-${{ hashFiles('ios/scripts/build-libxray.sh', 'libxray.version') }}
       - if: steps.libxray.outputs.cache-hit != 'true'
         run: ios/scripts/build-libxray.sh
       - name: PodborKit.xcframework (core + driver + screen)

@@ -43,6 +43,8 @@ tasks.register<Sync>("dockerContext") {
     dependsOn(":app:prepareXrayAssets")
     into(layout.buildDirectory.dir("docker"))
     from(layout.projectDirectory.dir("docker"))
+    from(rootProject.file("libxray.version"))
+    from(rootProject.file("scripts/libxray-go-version.sh")) { into("scripts") }
     from(tasks.named("installDist")) { into("podbor-linux") }
     from(project(":web").tasks.named("wasmJsBrowserDistribution")) { into("web") }
     from(project(":app").layout.buildDirectory.dir("generated/xray-assets")) { into("assets") }

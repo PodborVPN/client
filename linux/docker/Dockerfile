@@ -4,8 +4,11 @@
 FROM golang:1.27-alpine AS engine
 WORKDIR /src
 COPY libxray-cli/main.go .
+COPY libxray.version .
+COPY scripts/libxray-go-version.sh /usr/local/bin/libxray-go-version
 RUN go mod init podbor/libxray-cli \
- && go get github.com/xtls/libxray@v1.261017.0 \
+ && . libxray.version \
+ && go get "github.com/xtls/libxray@$(sh /usr/local/bin/libxray-go-version "$LIBXRAY_VERSION")" \
  && go get "github.com/xtls/xray-core/main@$(go list -m -f '{{.Version}}' github.com/xtls/xray-core)" \
  && CGO_ENABLED=0 go build -trimpath -o /libxray-cli . \
  && CGO_ENABLED=0 go build -trimpath -o /xray github.com/xtls/xray-core/main

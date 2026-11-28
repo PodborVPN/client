@@ -7,20 +7,22 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-TAG=v26.10.21
-COMMIT=dbe9512
+source ../libxray.version
+TAG=$LIBXRAY_VERSION
+COMMIT=$LIBXRAY_COMMIT
 OUT=libs/libXray.aar
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
 export PATH="$HOME/go-sdk/go/bin:$HOME/go/bin:$PATH"
 
 die() { echo "СТОП: $*" >&2; exit 1; }
+[[ $TAG =~ ^v[0-9]{2}\.[0-9]{1,2}\.[0-9]{1,2}$ && $COMMIT =~ ^[0-9a-f]{7,40}$ ]] || die "неверная запись в libxray.version"
 
 if [[ -f $OUT && ${1:-} != force ]]; then
   echo "уже есть: $OUT (force — пересобрать)"
   exit 0
 fi
 
-command -v go >/dev/null || die "нет Go (нужен ≥ 1.27.2 в ~/go-sdk/go, см. README)"
+command -v go >/dev/null || die "нет Go (нужен ≥ 1.27.3 в ~/go-sdk/go, см. README)"
 # Тулчейн — как у выпусков Xray: в 1.27.3 фильтр отозванных корневых сертификатов. Нужного нет — Go скачает сам.
 export GOTOOLCHAIN=go1.27.3
 command -v git >/dev/null || die "нет git"
@@ -42,7 +44,7 @@ mkdir -p "$tmp"
 trap 'rm -rf "$tmp"' EXIT
 git clone -q --depth 1 --branch "$TAG" https://github.com/XTLS/libXray "$tmp/libXray"
 cd "$tmp/libXray"
-[[ $(git rev-parse --short=7 HEAD) == "$COMMIT" ]] || die "тег $TAG указывает не на коммит $COMMIT"
+[[ $(git rev-parse --short=7 HEAD) == "${COMMIT:0:7}" ]] || die "тег $TAG указывает на другой коммит"
 
 # Версия x/mobile — ровно та, что в go.mod libXray.
 mobile=$(go list -m -f '{{.Version}}' golang.org/x/mobile)
