@@ -58,7 +58,7 @@ fun main() {
     scope.launch {
         port.awaitReady()
         val vm = MainViewModel(
-            version = "linux",
+            version = APP_VERSION,
             selfDistributed = false,
             memory = NoUpdates,
             nowMs = { Clock.System.now().toEpochMilliseconds() },

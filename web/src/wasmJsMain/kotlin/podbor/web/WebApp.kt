@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -60,12 +61,21 @@ fun WebApp(vm: MainViewModel, port: RemotePort, story: SessionStory, scope: Coro
     PodborTheme {
         // Экраны свёрстаны под телефон: на широком окне — колонкой по центру.
         Box(Modifier.fillMaxSize().background(PodborColors.Background), contentAlignment = Alignment.TopCenter) {
-            Box(Modifier.widthIn(max = COLUMN).fillMaxHeight()) {
-                when (page) {
-                    null -> Unit
-                    Page.Main -> MainPage(vm, port, story)
-                    Page.AddSubscription, is Page.Scanning -> SubscriptionPage(vm, port, scope)
+            Column(Modifier.widthIn(max = COLUMN).fillMaxHeight()) {
+                Box(Modifier.weight(1f)) {
+                    when (page) {
+                        null -> Unit
+                        Page.Main -> MainPage(vm, port, story)
+                        Page.AddSubscription, is Page.Scanning -> SubscriptionPage(vm, port, scope)
+                    }
                 }
+                // Какая версия образа работает: обновлений в браузере нет, сверять с релизом — по этой строке.
+                Text(
+                    "podbor $APP_VERSION",
+                    Modifier.align(Alignment.CenterHorizontally).padding(vertical = Space.s),
+                    color = Muted,
+                    style = MaterialTheme.typography.labelSmall,
+                )
             }
         }
     }
