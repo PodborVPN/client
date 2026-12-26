@@ -27,7 +27,11 @@ COPY assets /opt/podbor/assets
 COPY web /opt/podbor/web
 USER podbor
 VOLUME /data
-EXPOSE 8898 8899
+# Вход-прокси слушает все адреса контейнера; на хост порт публикуется только на петле, поэтому в ответе на
+# UDP ASSOCIATE вход называет 127.0.0.1 — адрес, на котором UDP-порт опубликован.
+ENV PODBOR_PROXY_LISTEN=0.0.0.0 \
+    PODBOR_PROXY_UDP_IP=127.0.0.1
+EXPOSE 8898/tcp 8898/udp 8899
 ENTRYPOINT ["/opt/podbor/app/bin/podbor-linux"]
 
 

@@ -75,6 +75,7 @@ import podbor.driver.AccessLog
 import podbor.driver.ApiListen
 import podbor.driver.Clock
 import podbor.driver.ConfigOpts
+import podbor.driver.ProxyUdp
 import podbor.driver.TransparentListen
 import podbor.driver.Driver
 import podbor.driver.EndpointGate
@@ -140,6 +141,7 @@ data class LinuxConfig(
     val proxyPort: Int,
     val transparent: List<TransparentListen> = emptyList(),
     val xrayOwner: String = "podbor-xray-owner",
+    val proxyUdp: ProxyUdp = ProxyUdp.Off,
 )
 
 /**
@@ -158,7 +160,7 @@ class Brain(private val cfg: LinuxConfig, private val scope: CoroutineScope) : R
             holdXray(xray)
             val current = subscriptions.current()
             if (current == null) Either.Left(EngineError.Failed("нет подписки"))
-            else live(Tun.Proxy(cfg.proxyListen, cfg.proxyPort, cfg.transparent), current.text)
+            else live(Tun.Proxy(cfg.proxyListen, cfg.proxyPort, cfg.transparent, cfg.proxyUdp), current.text)
         },
         ended = {},
     )

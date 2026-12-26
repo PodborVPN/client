@@ -36,6 +36,7 @@ import podbor.app.sub.current
 import podbor.app.sub.inputOf
 import podbor.app.sub.wordsOf
 import podbor.core.Button
+import podbor.driver.ProxyUdp
 import podbor.driver.TransparentListen
 import podbor.remote.BrainServer
 import podbor.screen.Picked
@@ -82,11 +83,23 @@ fun configFromEnv() = LinuxConfig(
     xray = env("PODBOR_XRAY", "xray"),
     xrayOwner = env("PODBOR_XRAY_OWNER", "podbor-xray-owner"),
     converter = env("PODBOR_CONVERTER", "libxray-cli"),
-    proxyListen = env("PODBOR_PROXY_LISTEN", "0.0.0.0"),
+    // Без контейнера вход без пароля слушает только петлю; контейнер задаёт 0.0.0.0 в образе и публикует порт на петле хоста.
+    proxyListen = env("PODBOR_PROXY_LISTEN", "127.0.0.1"),
     proxyPort = env("PODBOR_PROXY_PORT", "8898").toInt(),
     transparent = transparentFromEnv(),
+    proxyUdp = proxyUdpFromEnv(),
 
 )
+
+/**
+ * UDP входа-прокси: `PODBOR_PROXY_UDP=off` — вход отвергает UDP ASSOCIATE. `PODBOR_PROXY_UDP_IP` — адрес, который вход
+ * называет клиенту (в контейнере — адрес, на котором порт опубликован на хосте); пусто — локальный адрес TCP-соединения.
+ */
+private fun proxyUdpFromEnv(): ProxyUdp = when (env("PODBOR_PROXY_UDP", "on")) {
+    "off" -> ProxyUdp.Off
+    "on" -> env("PODBOR_PROXY_UDP_IP", "").let { ip -> if (ip.isEmpty()) ProxyUdp.Local else ProxyUdp.Advertised(ip) }
+    else -> error("Некорректный PODBOR_PROXY_UDP")
+}
 
 private fun transparentFromEnv(): List<TransparentListen> = when (env("PODBOR_TRANSPARENT_MODE", "off")) {
     "off" -> emptyList()

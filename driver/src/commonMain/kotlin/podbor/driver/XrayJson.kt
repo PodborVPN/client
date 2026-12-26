@@ -104,9 +104,12 @@ internal data class InboundStreamSettings(val sockopt: InboundSocketOptions)
 @Serializable
 internal data class InboundSocketOptions(val tproxy: String, val v6only: Boolean? = null)
 
-/** SOCKS-вход: [auth] и [accounts] — оба или ни одного (вход с паролем или открытый). */
+/**
+ * SOCKS-вход: [auth] и [accounts] — оба или ни одного (вход с паролем или открытый). [ip] — адрес, который вход называет
+ * клиенту в ответе на UDP ASSOCIATE; без него Xray называет локальный адрес принятого TCP-соединения.
+ */
 @Serializable
-internal data class SocksSettings(val udp: Boolean, val auth: String? = null, val accounts: List<SocksAccount>? = null)
+internal data class SocksSettings(val udp: Boolean, val auth: String? = null, val accounts: List<SocksAccount>? = null, val ip: String? = null)
 
 @Serializable
 internal data class SocksAccount(val user: String, val pass: String)

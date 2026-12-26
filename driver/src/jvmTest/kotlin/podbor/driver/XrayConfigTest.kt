@@ -95,6 +95,30 @@ class XrayConfigTest : FunSpec({
         exitTagOf(proxy)(ServerId("s001"), Telegram.id) shouldBe pairTag(ServerId("s001"), Telegram.id)
     }
 
+    test("UDP входа-прокси: выключен — отказ, Local — адрес TCP-соединения, Advertised — заданный; входы кандидатов без UDP") {
+        fun proxySettingsOf(udp: ProxyUdp): JsonObject =
+            buildConfig(servers, outbounds, opts.copy(tun = Tun.Proxy("0.0.0.0", 8888, udp = udp), services = setOf(Telegram)))
+                .getValue("inbounds").jsonArray.map { it.jsonObject }
+                .single { it["protocol"] == JsonPrimitive("mixed") }.getValue("settings").jsonObject
+        proxySettingsOf(ProxyUdp.Off) shouldBe buildJsonObject { put("udp", false) }
+        proxySettingsOf(ProxyUdp.Local) shouldBe buildJsonObject { put("udp", true) }
+        proxySettingsOf(ProxyUdp.Advertised("127.0.0.1")) shouldBe buildJsonObject { put("udp", true); put("ip", "127.0.0.1") }
+        buildConfig(servers, outbounds, opts.copy(tun = Tun.Proxy("0.0.0.0", 8888, udp = ProxyUdp.Local)))
+            .getValue("inbounds").jsonArray.map { it.jsonObject }.filter { it["protocol"] == JsonPrimitive("socks") }
+            .forEach { it.getValue("settings").jsonObject["udp"] shouldBe JsonPrimitive(false) }
+    }
+
+    test("UDP к подсетям Телеги с входа-прокси — в балансер сервиса раньше прочего, правило без ограничения сети") {
+        val conf = buildConfig(servers, outbounds, opts.copy(tun = Tun.Proxy("0.0.0.0", 8888, udp = ProxyUdp.Local), services = setOf(Telegram)))
+        val proxyRules = conf.getValue("routing").jsonObject.getValue("rules").jsonArray.map { it.jsonObject }
+        val tg = proxyRules.indexOfFirst { "geoip:telegram" in it.strs("ip") }
+        proxyRules[tg]["balancerTag"] shouldBe JsonPrimitive(balancerOf(Telegram.id))
+        proxyRules[tg]["network"] shouldBe null
+        proxyRules[tg]["port"] shouldBe null
+        tg shouldBeLessThan proxyRules.lastIndex
+        proxyRules.take(tg).none { it["outboundTag"] == JsonPrimitive("block") } shouldBe true
+    }
+
     test("прозрачные входы добавляются к прокси и используют его маршрутизацию") {
         val proxy = opts.copy(tun = Tun.Proxy("0.0.0.0", 8888), services = setOf(Telegram))
         val addresses = listOf("0.0.0.0", "::")
