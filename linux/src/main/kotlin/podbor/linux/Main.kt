@@ -91,13 +91,10 @@ fun configFromEnv() = LinuxConfig(
 
 )
 
-/**
- * UDP входа-прокси: `PODBOR_PROXY_UDP=off` — вход отвергает UDP ASSOCIATE. `PODBOR_PROXY_UDP_IP` — адрес, который вход
- * называет клиенту (в контейнере — адрес, на котором порт опубликован на хосте); пусто — локальный адрес TCP-соединения.
- */
+/** UDP входа-прокси: `PODBOR_PROXY_UDP=off` — вход отвергает UDP ASSOCIATE. */
 private fun proxyUdpFromEnv(): ProxyUdp = when (env("PODBOR_PROXY_UDP", "on")) {
     "off" -> ProxyUdp.Off
-    "on" -> env("PODBOR_PROXY_UDP_IP", "").let { ip -> if (ip.isEmpty()) ProxyUdp.Local else ProxyUdp.Advertised(ip) }
+    "on" -> ProxyUdp.On
     else -> error("Некорректный PODBOR_PROXY_UDP")
 }
 

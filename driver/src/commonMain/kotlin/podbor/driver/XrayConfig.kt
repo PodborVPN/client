@@ -34,14 +34,14 @@ sealed interface Tun {
 }
 
 /**
- * UDP входа-прокси (SOCKS5 UDP ASSOCIATE). Off — вход отвергает команду, а не молча теряет датаграммы. Local — вход
- * называет клиенту локальный адрес принятого TCP-соединения. Advertised — называет [Advertised.ip]: вход в контейнере
- * или за NAT, клиент достаёт его по адресу, опубликованному на хосте. UDP слушает тот же адрес и порт, что TCP.
+ * UDP входа-прокси (SOCKS5 UDP ASSOCIATE). Off — вход отвергает команду, а не молча теряет датаграммы. On — на каждую
+ * ассоциацию Xray открывает UDP-порт со случайным номером на локальном адресе принятого TCP-соединения и называет его
+ * клиенту; датаграммы принимает только с IP того, кто держит TCP-соединение. В контейнере это адрес в мосте: хост
+ * достаёт его напрямую, публиковать UDP-порт не нужно и нельзя (номер свой у каждой ассоциации).
  */
 sealed interface ProxyUdp {
     data object Off : ProxyUdp
-    data object Local : ProxyUdp
-    data class Advertised(val ip: String) : ProxyUdp
+    data object On : ProxyUdp
 }
 
 data class TransparentListen(val address: String, val port: Int)
@@ -227,8 +227,7 @@ private fun tunInbounds(tun: Tun): List<InboundConf> = when (tun) {
 
 private fun proxySettings(udp: ProxyUdp): SocksSettings = when (udp) {
     ProxyUdp.Off -> SocksSettings(udp = false)
-    ProxyUdp.Local -> SocksSettings(udp = true)
-    is ProxyUdp.Advertised -> SocksSettings(udp = true, ip = udp.ip)
+    ProxyUdp.On -> SocksSettings(udp = true)
 }
 
 private fun transparentInbound(index: Int, listener: TransparentListen) = InboundConf.Dokodemo(
